@@ -1,5 +1,7 @@
 package menu
 
+import io_monade.IO
+
 class MenuController(view: MenuView) {
   private var running = false
 
@@ -34,7 +36,8 @@ class MenuController(view: MenuView) {
     }
   }
 
-  def run(startMenu: MenuContainer): Unit = {
+  // при запуске действия открываем начальное меню и начинаем читать выбор пользователя
+  def run(startMenu: MenuContainer): IO[Unit] = IO.delay {
     var currentMenu = startMenu
     var previousMenus = List.empty[MenuContainer]
     running = true

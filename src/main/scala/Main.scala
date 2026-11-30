@@ -413,7 +413,8 @@ object Main {
       )
     )
 
-    controller.run(mainMenu)
+    val menuProgram = controller.run(mainMenu)
+    menuProgram.run()
     exitAction()
   }
 }
