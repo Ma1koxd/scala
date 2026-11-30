@@ -17,22 +17,22 @@ class MenuController(view: MenuView) {
     }
   }
 
-  def handleNode(node: MenuNode): MenuResult = {
+  def handleNode(node: MenuNode): IO[MenuResult] = {
     node match {
       case item: MenuItem =>
-        item.action()
-        MenuResult.Stay
+        // выполняем действие пункта и остаёмся в текущем меню
+        item.action.map(_ => MenuResult.Stay)
       case container: MenuContainer =>
-        MenuResult.Open(container)
+        IO.delay(MenuResult.Open(container))
     }
   }
 
-  def processChoice(menu: MenuContainer, choice: Int): MenuResult = {
+  def processChoice(menu: MenuContainer, choice: Int): IO[MenuResult] = {
     getSelectedItem(menu, choice) match {
       case Some(node) =>
         handleNode(node)
       case None =>
-        MenuResult.Invalid
+        IO.delay(MenuResult.Invalid)
     }
   }
 
@@ -59,7 +59,7 @@ class MenuController(view: MenuView) {
               running = false
           }
         case Right(Some(choice)) =>
-          processChoice(currentMenu, choice) match {
+          processChoice(currentMenu, choice).run() match {
             case MenuResult.Stay =>
             case MenuResult.Open(menu) =>
               previousMenus = currentMenu :: previousMenus

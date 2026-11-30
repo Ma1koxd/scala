@@ -17,6 +17,7 @@ import console.TaskPrinter.{printTask, printTasks}
 import io.StateManager.{loadStateResult, saveStateResult}
 import menu.{ConsoleMenuView, MenuContainer, MenuController, MenuItem}
 import model.{AppAction, AppState, FreeTimeSlot, ScheduledBlock, Task, TaskStatus}
+import io_monade.IO
 
 object Main {
   // записываем сообщение в лог, при ошибке выводим её пользователю
@@ -348,7 +349,7 @@ object Main {
 
     // пункты меню передают действия, представленные через ADT, в handleAppAction,
     // который вызывает нужный нам сценарий
-    def handleAppAction(action: AppAction): Unit = {
+    def handleAppAction(action: AppAction): IO[Unit] = IO.delay {
       action match {
         case AppAction.ADD_TASK =>
           addTaskAction()
@@ -380,26 +381,26 @@ object Main {
     // переписываем менюшки, чтобы действия были явно описанными через ADT
     val tasksMenu = MenuContainer(
       "Работа с делами", List(
-        MenuItem("Добавить дело", () => handleAppAction(AppAction.ADD_TASK)),
-        MenuItem("Показать дела", () => handleAppAction(AppAction.SHOW_TASKS)),
-        MenuItem("Изменить дело", () => handleAppAction(AppAction.EDIT_TASK)),
-        MenuItem("Удалить дело", () => handleAppAction(AppAction.DELETE_TASK)),
-        MenuItem("Отменить дело", () => handleAppAction(AppAction.CANCEL_TASK))
+        MenuItem("Добавить дело", handleAppAction(AppAction.ADD_TASK)),
+        MenuItem("Показать дела", handleAppAction(AppAction.SHOW_TASKS)),
+        MenuItem("Изменить дело", handleAppAction(AppAction.EDIT_TASK)),
+        MenuItem("Удалить дело", handleAppAction(AppAction.DELETE_TASK)),
+        MenuItem("Отменить дело", handleAppAction(AppAction.CANCEL_TASK))
       )
     )
 
     val freeTimeMenu = MenuContainer(
       "Свободное время", List(
-        MenuItem("Добавить свободное время", () => handleAppAction(AppAction.ADD_FREE_TIME)),
-        MenuItem("Показать свободное время", () => handleAppAction(AppAction.SHOW_FREE_TIME)),
-        MenuItem("Удалить свободное время", () => handleAppAction(AppAction.DELETE_FREE_TIME))
+        MenuItem("Добавить свободное время", handleAppAction(AppAction.ADD_FREE_TIME)),
+        MenuItem("Показать свободное время", handleAppAction(AppAction.SHOW_FREE_TIME)),
+        MenuItem("Удалить свободное время", handleAppAction(AppAction.DELETE_FREE_TIME))
       )
     )
 
     val scheduleMenu = MenuContainer(
       "Расписание", List(
-        MenuItem("Составить расписание", () => handleAppAction(AppAction.BUILD_SCHEDULE)),
-        MenuItem("Показать расписание", () => handleAppAction(AppAction.SHOW_SCHEDULE))
+        MenuItem("Составить расписание", handleAppAction(AppAction.BUILD_SCHEDULE)),
+        MenuItem("Показать расписание", handleAppAction(AppAction.SHOW_SCHEDULE))
       )
     )
 
@@ -408,8 +409,8 @@ object Main {
         tasksMenu,
         freeTimeMenu,
         scheduleMenu,
-        MenuItem("Перезагрузить конфигурацию", () => handleAppAction(AppAction.RELOAD_CONFIG)),
-        MenuItem("Создать отчёт", () => handleAppAction(AppAction.CREATE_REPORT))
+        MenuItem("Перезагрузить конфигурацию", handleAppAction(AppAction.RELOAD_CONFIG)),
+        MenuItem("Создать отчёт", handleAppAction(AppAction.CREATE_REPORT))
       )
     )
 
