@@ -1,9 +1,10 @@
 package console
 
 import model.FreeTimeError
+import io_monade.IO
 
 object FreeTimeErrorPrinter {
-  def printFreeTimeError(error: FreeTimeError): Unit = {
+  def printFreeTimeError(error: FreeTimeError): IO[Unit] = IO.delay {
     error match {
       case FreeTimeError.INVALID_TIME_RANGE =>
         println("Ошибка: время окончания должно быть позже времени начала.")

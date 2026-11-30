@@ -26,7 +26,7 @@ object Main {
       case Right(()) =>
         ()
       case Left(error) =>
-        printStorageError(error)
+        printStorageError(error).run()
     }
   }
 
@@ -45,7 +45,7 @@ object Main {
       case Right(None) =>
         println("Файл конфигурации не найден. Используются настройки по умолчанию.")
       case Left(error) =>
-        printStorageError(error)
+        printStorageError(error).run()
         println("Используются настройки по умолчанию.")
     }
 
@@ -63,7 +63,7 @@ object Main {
         println("Файл состояния не найден.")
         log(config.logFile, "Состояние программы не загружено")
       case Left(error) =>
-        printStorageError(error)
+        printStorageError(error).run()
         log(config.logFile, "Состояние программы не загружено")
     }
 
@@ -184,7 +184,7 @@ object Main {
               println("Свободное время добавлено успешно.")
               log(config.logFile, "Добавлен интервал свободного времени")
             case Left(error) =>
-              printFreeTimeError(error)
+              printFreeTimeError(error).run()
           }
         case None =>
           controller.stop()
@@ -218,7 +218,7 @@ object Main {
                 println("Свободное время успешно удалено.")
                 log(config.logFile, "Удалён интервал свободного времени")
               case Left(error) =>
-                printFreeTimeError(error)
+                printFreeTimeError(error).run()
             }
           case None =>
             controller.stop()
@@ -300,7 +300,7 @@ object Main {
         case Right(None) =>
           println("Файл конфигурации не найден. Сохраняются текущие настройки.")
         case Left(error) =>
-          printStorageError(error)
+          printStorageError(error).run()
           println("Сохраняются текущие настройки.")
       }
 
@@ -321,7 +321,7 @@ object Main {
           println("Отчёт успешно создан: " + file)
           log(config.logFile, "Создан текстовый отчёт")
         case Left(error) =>
-          printStorageError(error)
+          printStorageError(error).run()
           log(config.logFile, "Ошибка при создании текстового отчёта")
       }
     }
@@ -340,7 +340,7 @@ object Main {
           println("Состояние сохранено успешно.")
           log(config.logFile, "Состояние программы сохранено")
         case Left(error) =>
-          printStorageError(error)
+          printStorageError(error).run()
           log(config.logFile, "Ошибка при сохранении состояния программы")
       }
 

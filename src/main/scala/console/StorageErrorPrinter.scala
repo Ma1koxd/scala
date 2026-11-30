@@ -1,9 +1,10 @@
 package console
 
 import model.StorageError
+import io_monade.IO
 
 object StorageErrorPrinter {
-  def printStorageError(error: StorageError): Unit = {
+  def printStorageError(error: StorageError): IO[Unit] = IO.delay {
     error match {
       case StorageError.FILE_READ_FAILED(fileName, details) =>
         println("Ошибка чтения файла " + fileName + ": " + details)
