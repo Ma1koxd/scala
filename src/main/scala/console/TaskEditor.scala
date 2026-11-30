@@ -27,7 +27,7 @@ object TaskEditor {
       foundTask match {
         case Some(task) =>
           println("Найдено дело: ")
-          printTask(task)
+          printTask(task).run()
 
           var currentTask = task
           var editing = true
@@ -66,7 +66,7 @@ object TaskEditor {
 
                 println("Название изменено успешно.")
                 println("Измененное дело: ")
-                printTask(updatedTask)
+                printTask(updatedTask).run()
               case Right(TaskEditAction.CHANGE_TOTAL_HOURS) =>
                 println("Введите новую трудоёмкость в часах: ")
                 var totalHoursOption = readDoubleOption()
@@ -101,7 +101,7 @@ object TaskEditor {
 
                     println("Трудоёмкость изменена успешно.")
                     println("Измененное дело: ")
-                    printTask(validTask)
+                    printTask(validTask).run()
                   // если проверка провалилась, то пользователю выводится причина ошибки
                   case Left(error) =>
                     printTaskError(error).run()
@@ -138,7 +138,7 @@ object TaskEditor {
 
                     println("Выполненные часы изменены успешно.")
                     println("Измененное дело: ")
-                    printTask(validTask)
+                    printTask(validTask).run()
                   case Left(error) =>
                     printTaskError(error).run()
                 }
@@ -167,7 +167,7 @@ object TaskEditor {
 
                     println("Дата начала изменена успешно.")
                     println("Измененное дело: ")
-                    printTask(validTask)
+                    printTask(validTask).run()
                   case Left(error) =>
                     printTaskError(error).run()
                 }
@@ -196,7 +196,7 @@ object TaskEditor {
 
                     println("Дедлайн изменен успешно.")
                     println("Измененное дело: ")
-                    printTask(validTask)
+                    printTask(validTask).run()
                   case Left(error) =>
                     printTaskError(error).run()
                 }
@@ -222,7 +222,7 @@ object TaskEditor {
 
                 println("Приоритет изменен успешно.")
                 println("Измененное дело: ")
-                printTask(updatedTask)
+                printTask(updatedTask).run()
               case Right(TaskEditAction.CHANGE_CAN_SPLIT) =>
                 println("Можно ли разделять дело на блоки?\n" +
                   "1) Да\n" +
@@ -266,7 +266,7 @@ object TaskEditor {
 
                     println("Возможность разделения на блоки изменена успешно.")
                     println("Измененное дело: ")
-                    printTask(validTask)
+                    printTask(validTask).run()
                   case Left(error) =>
                     printTaskError(error).run()
                 }
@@ -296,7 +296,7 @@ object TaskEditor {
 
                       println("Минимальная продолжительность блока изменена успешно.")
                       println("Измененное дело: ")
-                      printTask(validTask)
+                      printTask(validTask).run()
                     case Left(error) =>
                       printTaskError(error).run()
                   }

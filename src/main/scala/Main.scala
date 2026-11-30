@@ -255,7 +255,7 @@ object Main {
             println("\nНе удалось разместить следующие задачи: \n")
 
             for (task <- result.unplacedTasks) {
-              printTask(task)
+              printTask(task).run()
             }
           }
 
@@ -268,7 +268,7 @@ object Main {
             println("\nПросроченные задачи:\n")
 
             for (task <- overdueTasks) {
-              printTask(task)
+              printTask(task).run()
             }
           }
 

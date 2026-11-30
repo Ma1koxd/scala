@@ -4,7 +4,7 @@ import model.Task
 import io_monade.IO
 
 object TaskPrinter {
-  def printTask(task: Task): Unit = {
+  def printTask(task: Task): IO[Unit] = IO.delay {
     println("ID: " + task.id)
     println("Название: " + task.name)
     println("Трудоёмкость: " + task.totalHours + " часов")
@@ -27,7 +27,7 @@ object TaskPrinter {
     } else {
       println("\nСписок сохранённых дел: \n")
       for (task <- tasks) {
-        printTask(task)
+        printTask(task).run()
       }
     }
   }
