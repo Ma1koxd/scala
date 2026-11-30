@@ -96,7 +96,7 @@ object Main {
       remainingFreeTimeSlots = freeTimeSlots
     }
 
-    def showTasksAction(): Unit = {
+    def showTasksAction(): IO[Unit] = {
       printTasks(tasks)
     }
 
@@ -354,7 +354,7 @@ object Main {
         case AppAction.ADD_TASK =>
           addTaskAction()
         case AppAction.SHOW_TASKS =>
-          showTasksAction()
+          showTasksAction().run()
         case AppAction.EDIT_TASK =>
           editTaskAction()
         case AppAction.DELETE_TASK =>

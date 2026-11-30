@@ -1,6 +1,7 @@
 package console
 
 import model.Task
+import io_monade.IO
 
 object TaskPrinter {
   def printTask(task: Task): Unit = {
@@ -19,7 +20,8 @@ object TaskPrinter {
     println("Состояние: " + task.status + "\n")
   }
 
-  def printTasks(tasks: List[Task]): Unit = {
+  // при запуске выводим список дел или сообщение о том, что он пуст
+  def printTasks(tasks: List[Task]): IO[Unit] = IO.delay {
     if (tasks.isEmpty) {
       println("Список дел пуст.\n")
     } else {
