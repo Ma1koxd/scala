@@ -3,11 +3,12 @@ package console
 import console.InputUtils.{readBooleanOption, readDateOption, readDoubleOption, readIntOption, readLineOption, readPriorityOption}
 import console.TaskErrorPrinter.printTaskError
 import model.{Task, TaskError}
+import io_monade.IO
 
 import java.time.LocalDate
 
 object TaskInput {
-  def readTotalHoursOption(): Option[Double] = {
+  def readTotalHoursOption(): IO[Option[Double]] = IO.delay {
     println("Введите трудоёмкость в часах:")
     var totalHours = readDoubleOption()
 
@@ -20,7 +21,7 @@ object TaskInput {
     totalHours
   }
 
-  def readCompletedHoursOption(totalHours: Double): Option[Double] = {
+  def readCompletedHoursOption(totalHours: Double): IO[Option[Double]] = IO.delay {
     println("Сколько часов уже выполнено:")
     var completedHours = readDoubleOption()
 
@@ -38,7 +39,7 @@ object TaskInput {
     completedHours
   }
 
-  def readDeadlineOption(startDate: LocalDate): Option[LocalDate] = {
+  def readDeadlineOption(startDate: LocalDate): IO[Option[LocalDate]] = IO.delay {
     println("Введите дату срока (ГГГГ-ММ-ДД): ")
     var deadline = readDateOption()
 
@@ -51,7 +52,7 @@ object TaskInput {
     deadline
   }
 
-  def readMinBlockMinutesOption(): Option[Int] = {
+  def readMinBlockMinutesOption(): IO[Option[Int]] = IO.delay {
     println("Введите минимальную продолжительность блока в минутах: ")
     var minutes = readIntOption()
 
@@ -65,29 +66,30 @@ object TaskInput {
   }
 
   // собираем задачу, последовательно читая её поля через Option
-  // каждый метод чтения возвращает Some(значение) или None, если ввод закончился
+  // внутри for каждый шаг даёт Some(значение) или None, если ввод закончился
   // запись name <- readLineOption() означает, что если мы получили Some("Учёба"),
   // переменная name содержит строку "Учёба", затем считывается трудоёмкость и т.д.
   // если любой шаг вернул None, остальные шаги for и блок yield пропускаются
   // например, если трудоёмкость не получена, часы выполнения и даты уже не спрашиваем
-  // результат всей функции в таком случае - None
+  // readTaskOption(id) готовит диалог, а run() начинает чтение полей
+  // если ввод закончился раньше, run() возвращает None и остальные вопросы пропускаются
   // когда все значения получены, выполняется yield, т.е. вычисляем статус и создаём Task
   // результат всей цепочки при этом - Some(созданная задача)
   // Some(false) тоже содержит полученный ответ - «нет», поэтому цепочка продолжается
   // для неделимого дела блок вычисляется; Some(...) передаёт это число в цепочку Option
   // for/yield - это буквально запись той же последовательности flatMap и map, но удобнее
-  def readTaskOption(id: Int): Option[Task] = {
+  def readTaskOption(id: Int): IO[Option[Task]] = IO.delay {
     println("Введите название дела:")
 
     for {
       name <- readLineOption()
-      totalHours <- readTotalHoursOption()
-      completedHours <- readCompletedHoursOption(totalHours)
+      totalHours <- readTotalHoursOption().run()
+      completedHours <- readCompletedHoursOption(totalHours).run()
       startDate <- {
         println("Введите дату начала (ГГГГ-ММ-ДД): ")
         readDateOption()
       }
-      deadline <- readDeadlineOption(startDate)
+      deadline <- readDeadlineOption(startDate).run()
       priority <- {
         println("Выберите приоритет выполнения:\n1)Низкий\n2)Средний\n3)Высокий\n4)Наивысший")
         readPriorityOption()
@@ -97,7 +99,7 @@ object TaskInput {
         readBooleanOption()
       }
       minBlockMinutes <- if (canSplit) {
-        readMinBlockMinutesOption()
+        readMinBlockMinutesOption().run()
       } else {
         Some(((totalHours - completedHours) * 60).toInt)
       }

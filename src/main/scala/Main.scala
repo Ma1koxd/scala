@@ -77,7 +77,7 @@ object Main {
     def addTaskAction(): Unit = {
       println("Добавление дела")
 
-      readTaskOption(nextId) match {
+      readTaskOption(nextId).run() match {
         case Some(task) =>
           addTaskResult(tasks, task) match {
             case Right(updatedTasks) =>
