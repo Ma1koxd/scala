@@ -5,17 +5,19 @@ import model.InputError
 import io_monade.IO
 
 class ConsoleMenuView extends MenuView {
-  override def showMenu(menu: MenuContainer, canGoBack: Boolean): Unit = {
-    println("\n" + menu.name)
+  override def showMenu(menu: MenuContainer, canGoBack: Boolean): IO[Unit] = {
+    IO.delay {
+      println("\n" + menu.name)
 
-    for ((item, index) <- menu.items.zipWithIndex) {
-      println((index + 1).toString + ". " + item.name)
-    }
+      for ((item, index) <- menu.items.zipWithIndex) {
+        println((index + 1).toString + ". " + item.name)
+      }
 
-    if (canGoBack) {
-      println("0. Назад")
-    } else {
-      println("0. Выход")
+      if (canGoBack) {
+        println("0. Назад")
+      } else {
+        println("0. Выход")
+      }
     }
   }
 
@@ -23,11 +25,11 @@ class ConsoleMenuView extends MenuView {
     readIntResultIO()
   }
 
-  override def showInvalidChoice(): Unit = {
-    println("Ошибка: такого пункта меню нет.")
+  override def showInvalidChoice(): IO[Unit] = {
+    IO.delay(println("Ошибка: такого пункта меню нет."))
   }
 
-  override def showInvalidInput(): Unit = {
-    println("Ошибка: введите число.")
+  override def showInvalidInput(): IO[Unit] = {
+    IO.delay(println("Ошибка: введите число."))
   }
 }

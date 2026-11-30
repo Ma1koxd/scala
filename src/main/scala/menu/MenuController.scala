@@ -40,9 +40,12 @@ class MenuController(view: MenuView) {
     running = true
 
     while (running) {
-      view.showMenu(currentMenu, previousMenus.nonEmpty)
+      // соединяем показ меню и чтение выбора в одно действие
+      // при вызове run() сначала выводится меню, затем читается ответ
+      val showAndRead = view.showMenu(currentMenu, previousMenus.nonEmpty)
+        .flatMap(_ => view.readChoice())
 
-      view.readChoice().run() match {
+      showAndRead.run() match {
         case Right(Some(0)) =>
           previousMenus match {
             case previousMenu :: remainingMenus =>
@@ -59,10 +62,10 @@ class MenuController(view: MenuView) {
               previousMenus = currentMenu :: previousMenus
               currentMenu = menu
             case MenuResult.Invalid =>
-              view.showInvalidChoice()
+              view.showInvalidChoice().run()
           }
         case Left(_) =>
-          view.showInvalidInput()
+          view.showInvalidInput().run()
         case Right(None) =>
           running = false
       }
