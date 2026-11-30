@@ -1,6 +1,7 @@
 package service
 
 import model.{FreeTimeSlot, ScheduleResult, ScheduledBlock, Task, TaskStatus}
+import service.TaskManager.replaceTask
 
 import java.time.LocalDate
 
@@ -169,13 +170,7 @@ object Scheduler {
     for (task <- sortedTasks) {
       if (isTaskOverdue(task, currentDate)) {
         val overdueTask = task.copy(status = TaskStatus.OVERDUE)
-
-        updatedTasks = updatedTasks.map(currentTask =>
-          if (currentTask.id == task.id) {
-            overdueTask
-          } else {
-            currentTask
-          })
+        updatedTasks = replaceTask(updatedTasks, overdueTask)
       } else if (shouldScheduleTask(task)) {
         val (blocksOption, newFreeTimeSlots) = scheduleTask(task, updatedFreeTimeSlots)
 
@@ -185,21 +180,12 @@ object Scheduler {
             updatedFreeTimeSlots = newFreeTimeSlots
 
             val updatedTask = task.copy(status = Task.getInitialStatus(task.totalHours, task.completedHours))
-            updatedTasks = updatedTasks.map(currentTask =>
-              if (currentTask.id == task.id) {
-                updatedTask
-              } else {
-                currentTask
-              })
+            updatedTasks = replaceTask(updatedTasks, updatedTask)
+
           case None =>
             val unplacedTask = task.copy(status = TaskStatus.UNPLACED)
             unplacedTasks = unplacedTasks :+ unplacedTask
-            updatedTasks = updatedTasks.map(currentTask =>
-            if (currentTask.id == task.id) {
-              unplacedTask
-            } else {
-              currentTask
-            })
+            updatedTasks = replaceTask(updatedTasks, unplacedTask)
         }
       }
     }
