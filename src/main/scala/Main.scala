@@ -52,7 +52,7 @@ object Main {
     log(config.logFile, "Программа запущена")
     log(config.logFile, "Конфигурация приложения применена")
 
-    loadStateResult(config.stateFile) match {
+    loadStateResult(config.stateFile).run() match {
       case Right(Some(state)) =>
         tasks = state.tasks
         freeTimeSlots = state.freeTimeSlots
@@ -335,7 +335,7 @@ object Main {
         nextId
       )
 
-      saveStateResult(state, config.stateFile) match {
+      saveStateResult(state, config.stateFile).run() match {
         case Right(()) =>
           println("Состояние сохранено успешно.")
           log(config.logFile, "Состояние программы сохранено")

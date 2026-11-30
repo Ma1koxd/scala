@@ -1,6 +1,7 @@
 package io
 
 import model.{AppState, StorageError}
+import io_monade.IO
 import upickle.default.{read, writeTo}
 
 import java.nio.charset.StandardCharsets
@@ -23,10 +24,9 @@ object StateManager {
     }
   }
 
-  // записываем состояние в файл сохранения
-  // возвращаем Right(()) после успешной записи и закрытия файла
-  // при ошибке возвращается Left с FILE_WRITE_FAILED
-  def saveStateResult(state: AppState, fileName: String): Either[StorageError, Unit] = {
+  // при вызове run() записываем состояние в файл
+  // после записи и закрытия файла получаем Right(()), при ошибке -> Left(FILE_WRITE_FAILED)
+  def saveStateResult(state: AppState, fileName: String): IO[Either[StorageError, Unit]] = IO.delay {
     try {
       val writer = Files.newBufferedWriter(Path.of(fileName), StandardCharsets.UTF_8)
 
@@ -43,11 +43,10 @@ object StateManager {
     }
   }
 
-  // читаем файл сохранения потом парсируем, если файла нету, то возвращается Right(None),
-  // если состояние загрузится, то возвращается Right(Some(state))
-  // все ошибки чтения у нас возвращаются через FILE_READ_FAILED, ошибки формата файла
-  // через INVALID_STATE_FORMAT с помощью parseStateResult
-  def loadStateResult(fileName: String): Either[StorageError, Option[AppState]] = {
+  // при вызове run() читаем сохранённое состояние
+  // если файла нет, получаем Right(None), если загрузился -> Right(Some(state))
+  // при ошибке чтения или формата получаем Left с причиной
+  def loadStateResult(fileName: String): IO[Either[StorageError, Option[AppState]]] = IO.delay {
     try {
       val text = Files.readString(Path.of(fileName), StandardCharsets.UTF_8)
 
