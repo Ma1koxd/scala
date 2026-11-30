@@ -1,6 +1,7 @@
 package io
 
 import model.{AppConfig, StorageError}
+import io_monade.IO
 import upickle.default.read
 
 import java.nio.charset.StandardCharsets
@@ -31,9 +32,10 @@ object ConfigManager {
     }
   }
 
-  // читаем конфиг, при отсутствии файла возвращаем Right(None)
-  // при успешной загрузке возвращаем Right(Some(config)), при ошибке - Left
-  def loadConfigResult(fileName: String): Either[StorageError, Option[AppConfig]] = {
+  // при вызове run() читаем файл конфигурации
+  // если файла нет, получаем Right(None), если загрузился — Right(Some(config))
+  // при ошибке чтения или формата получаем Left с причиной
+  def loadConfigResult(fileName: String): IO[Either[StorageError, Option[AppConfig]]] = IO.delay {
     try {
       val text = Files.readString(Path.of(fileName), StandardCharsets.UTF_8)
 

@@ -38,7 +38,7 @@ object Main {
     var nextId = 1
     var config = defaultConfig
 
-    loadConfigResult("config.json") match {
+    loadConfigResult("config.json").run() match {
       case Right(Some(loadedConfig)) =>
         config = loadedConfig
         println("Конфигурация успешно загружена.")
@@ -293,7 +293,7 @@ object Main {
     // работа с конфигурацией
 
     def reloadConfigAction(): Unit = {
-      loadConfigResult("config.json") match {
+      loadConfigResult("config.json").run() match {
         case Right(Some(loadedConfig)) =>
           config = loadedConfig
           println("Конфигурация успешно загружена.")
