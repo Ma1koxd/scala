@@ -20,17 +20,24 @@ import model.{AppAction, AppState, FreeTimeSlot, ScheduledBlock, Task, TaskStatu
 import io_monade.IO
 
 object Main {
-  // записываем сообщение в лог, при ошибке выводим её пользователю
-  def log(fileName: String, message: String): Unit = {
-    logResult(fileName, message).run() match {
+  // при запуске записываем сообщение в лог
+  // если запись не удалась, выводим причину ошибки
+  def log(fileName: String, message: String): IO[Unit] = {
+    logResult(fileName, message).flatMap {
       case Right(()) =>
-        ()
+        IO.delay(())
       case Left(error) =>
-        printStorageError(error).run()
+        printStorageError(error)
     }
   }
 
   def main(args: Array[String]): Unit = {
+    program().run()
+  }
+
+  // готовим запуск приложения: загрузку файлов, работу меню и сохранение при выходе
+  // все эти действия начинаются при вызове run()
+  def program(): IO[Unit] = IO.delay {
     var tasks = List.empty[Task]
     var freeTimeSlots = List.empty[FreeTimeSlot]
     var schedule = List.empty[ScheduledBlock]
@@ -49,8 +56,8 @@ object Main {
         println("Используются настройки по умолчанию.")
     }
 
-    log(config.logFile, "Программа запущена")
-    log(config.logFile, "Конфигурация приложения применена")
+    log(config.logFile, "Программа запущена").run()
+    log(config.logFile, "Конфигурация приложения применена").run()
 
     loadStateResult(config.stateFile).run() match {
       case Right(Some(state)) =>
@@ -58,13 +65,13 @@ object Main {
         freeTimeSlots = state.freeTimeSlots
         nextId = state.nextId
         println("Состояние успешно загружено.")
-        log(config.logFile, "Состояние программы загружено")
+        log(config.logFile, "Состояние программы загружено").run()
       case Right(None) =>
         println("Файл состояния не найден.")
-        log(config.logFile, "Состояние программы не загружено")
+        log(config.logFile, "Состояние программы не загружено").run()
       case Left(error) =>
         printStorageError(error).run()
-        log(config.logFile, "Состояние программы не загружено")
+        log(config.logFile, "Состояние программы не загружено").run()
     }
 
     remainingFreeTimeSlots = freeTimeSlots
@@ -84,7 +91,7 @@ object Main {
               tasks = updatedTasks
               nextId = nextId + 1
               println("Дело успешно добавлено.")
-              log(config.logFile, "Добавлено дело ID: " + task.id)
+              log(config.logFile, "Добавлено дело ID: " + task.id).run()
             case Left(error) =>
               printTaskError(error).run()
           }
@@ -112,11 +119,11 @@ object Main {
       )
 
       if (completedHoursChanged) {
-        log(config.logFile, "Изменено количество выполненных часов дела")
+        log(config.logFile, "Изменено количество выполненных часов дела").run()
       }
 
       if (tasks != oldTasks) {
-        log(config.logFile, "Дело изменено")
+        log(config.logFile, "Дело изменено").run()
       }
 
       schedule = List.empty[ScheduledBlock]
@@ -135,7 +142,7 @@ object Main {
               case Right(updatedTasks) =>
                 tasks = updatedTasks
                 println("Дело успешно удалено.")
-                log(config.logFile, "Дело удалено")
+                log(config.logFile, "Дело удалено").run()
               case Left(error) =>
                 printTaskError(error).run()
             }
@@ -160,7 +167,7 @@ object Main {
               case Right(updatedTasks) =>
                 tasks = updatedTasks
                 println("Дело отменено.")
-                log(config.logFile, "Дело отменено")
+                log(config.logFile, "Дело отменено").run()
               case Left(error) =>
                 printTaskError(error).run()
             }
@@ -182,7 +189,7 @@ object Main {
             case Right(updatedFreeTimeSlots) =>
               freeTimeSlots = updatedFreeTimeSlots
               println("Свободное время добавлено успешно.")
-              log(config.logFile, "Добавлен интервал свободного времени")
+              log(config.logFile, "Добавлен интервал свободного времени").run()
             case Left(error) =>
               printFreeTimeError(error).run()
           }
@@ -216,7 +223,7 @@ object Main {
               case Right(updatedFreeTimeSlots) =>
                 freeTimeSlots = updatedFreeTimeSlots
                 println("Свободное время успешно удалено.")
-                log(config.logFile, "Удалён интервал свободного времени")
+                log(config.logFile, "Удалён интервал свободного времени").run()
               case Left(error) =>
                 printFreeTimeError(error).run()
             }
@@ -235,19 +242,19 @@ object Main {
       println("Введите текущую дату планирования (ГГГГ-ММ-ДД):")
       readDateOption() match {
         case Some(currentDate) =>
-          log(config.logFile, "Начато построение расписания на дату: " + currentDate)
+          log(config.logFile, "Начато построение расписания на дату: " + currentDate).run()
 
           val result = scheduleAllTasks(tasks, freeTimeSlots, currentDate)
           schedule = result.blocks
           remainingFreeTimeSlots = result.remainingFreeTimeSlots
-          log(config.logFile, "Построение расписания завершено. Создано блоков: " + schedule.length)
+          log(config.logFile, "Построение расписания завершено. Создано блоков: " + schedule.length).run()
           printSchedule(schedule).run()
 
           if (result.unplacedTasks.nonEmpty) {
             val totalUnplacedMinutes = result.unplacedTasks.map(task => task.remainingMinutes).sum
             val totalUnplacedHours = totalUnplacedMinutes / 60.0
             log(config.logFile, "Не удалось разместить дел: " + result.unplacedTasks.length
-              + ", не размещено часов: " + totalUnplacedHours)
+              + ", не размещено часов: " + totalUnplacedHours).run()
 
             println("\nПлан построен не полностью.")
             println("Не удалось разместить задач: " + result.unplacedTasks.length)
@@ -264,7 +271,7 @@ object Main {
           )
 
           if (overdueTasks.nonEmpty) {
-            log(config.logFile, "Обнаружено просроченных дел: " + overdueTasks.length)
+            log(config.logFile, "Обнаружено просроченных дел: " + overdueTasks.length).run()
             println("\nПросроченные задачи:\n")
 
             for (task <- overdueTasks) {
@@ -304,7 +311,7 @@ object Main {
           println("Сохраняются текущие настройки.")
       }
 
-      log(config.logFile, "Выполнена попытка перезагрузки конфигурации")
+      log(config.logFile, "Выполнена попытка перезагрузки конфигурации").run()
     }
 
     // работа с отчетом
@@ -319,16 +326,16 @@ object Main {
       saveReportResult(config.reportDirectory, report).run() match {
         case Right(file) =>
           println("Отчёт успешно создан: " + file)
-          log(config.logFile, "Создан текстовый отчёт")
+          log(config.logFile, "Создан текстовый отчёт").run()
         case Left(error) =>
           printStorageError(error).run()
-          log(config.logFile, "Ошибка при создании текстового отчёта")
+          log(config.logFile, "Ошибка при создании текстового отчёта").run()
       }
     }
 
     // выход из проги
 
-    def exitAction(): Unit = {
+    def exitAction(): IO[Unit] = IO.delay {
       val state = AppState(
         tasks,
         freeTimeSlots,
@@ -338,13 +345,13 @@ object Main {
       saveStateResult(state, config.stateFile).run() match {
         case Right(()) =>
           println("Состояние сохранено успешно.")
-          log(config.logFile, "Состояние программы сохранено")
+          log(config.logFile, "Состояние программы сохранено").run()
         case Left(error) =>
           printStorageError(error).run()
-          log(config.logFile, "Ошибка при сохранении состояния программы")
+          log(config.logFile, "Ошибка при сохранении состояния программы").run()
       }
 
-      log(config.logFile, "Программа завершена")
+      log(config.logFile, "Программа завершена").run()
     }
 
     // пункты меню передают действия, представленные через ADT, в handleAppAction,
@@ -414,8 +421,10 @@ object Main {
       )
     )
 
+    // когда меню завершится, сохраняем текущее состояние и записываем завершение в лог
+    // _ здесь -> это (), результат работы меню. Для сохранения важно,
+    // когда меню закончилось: flatMap запускает exitAction именно после этого.
     val menuProgram = controller.run(mainMenu)
-    menuProgram.run()
-    exitAction()
+    menuProgram.flatMap(_ => exitAction()).run()
   }
 }
