@@ -1,7 +1,8 @@
 package menu
 
-import console.InputUtils.readIntResult
+import console.InputUtils.readIntResultIO
 import model.InputError
+import io_monade.IO
 
 class ConsoleMenuView extends MenuView {
   override def showMenu(menu: MenuContainer, canGoBack: Boolean): Unit = {
@@ -18,8 +19,8 @@ class ConsoleMenuView extends MenuView {
     }
   }
 
-  override def readChoice(): Either[InputError, Option[Int]] = {
-    readIntResult()
+  override def readChoice(): IO[Either[InputError, Option[Int]]] = {
+    readIntResultIO()
   }
 
   override def showInvalidChoice(): Unit = {

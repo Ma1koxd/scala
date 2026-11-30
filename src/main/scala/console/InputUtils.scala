@@ -33,13 +33,9 @@ object InputUtils {
     }
   }
 
-  // запускаем одну попытку чтения и возвращаем результат разбора
-  def readParsedResult[A](parse: String => Either[InputError, A]): Either[InputError, Option[A]] = {
-    readParsedResultIO(parse).run()
-  }
-
-  def readIntResult(): Either[InputError, Option[Int]] = {
-    readParsedResult(InputParser.parseInt)
+  // читаем одну строку для выбора пункта меню
+  def readIntResultIO(): IO[Either[InputError, Option[Int]]] = {
+    readParsedResultIO(InputParser.parseInt)
   }
 
   // запускаем чтение для методов, которые пока возвращают Option

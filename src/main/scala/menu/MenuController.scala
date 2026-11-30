@@ -42,7 +42,7 @@ class MenuController(view: MenuView) {
     while (running) {
       view.showMenu(currentMenu, previousMenus.nonEmpty)
 
-      view.readChoice() match {
+      view.readChoice().run() match {
         case Right(Some(0)) =>
           previousMenus match {
             case previousMenu :: remainingMenus =>
