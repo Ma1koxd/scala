@@ -1,6 +1,6 @@
 package console
 
-import console.InputErrorPrinter.{printInputError, printInputErrorIO}
+import console.InputErrorPrinter.printInputErrorIO
 import model.{InputError, Priority}
 import io_monade.IO
 
@@ -20,7 +20,7 @@ object InputUtils {
 
   // при запуске читаем строку и разбираем её переданным парсером
   // если ввод закончился, возвращаем Right(None)
-  // первый map нужен чтобы что сделать со строкой, когда чтение выполнится.
+  // первый map задаёт, как обработать результат чтения при запуске IO
   // Поэтому внутри метода нам не приходится вызывать run().
   // парсер возвращает результат в Right или ошибку в Left
   // второй map оборачивает значение из Right в Some, а ошибку передаёт дальше
@@ -33,34 +33,18 @@ object InputUtils {
     }
   }
 
-  // читаем одну строку и разбираем её переданным парсером
+  // запускаем одну попытку чтения и возвращаем результат разбора
   def readParsedResult[A](parse: String => Either[InputError, A]): Either[InputError, Option[A]] = {
-    readLineOption()
-      .map(input => parse(input).map(value => Some(value)))
-      .getOrElse(Right(None))
+    readParsedResultIO(parse).run()
   }
 
   def readIntResult(): Either[InputError, Option[Int]] = {
     readParsedResult(InputParser.parseInt)
   }
 
-  // повторяем ввод при ошибке разбора
-  // возвращаем Some(value), когда значение получено, или None, если ввод завершён
+  // запускаем чтение для методов, которые пока возвращают Option
   def readParsedOption[A](parse: String => Either[InputError, A]): Option[A] = {
-    var result = Option.empty[A]
-    var reading = true
-
-    while (reading) {
-      readParsedResult(parse) match {
-        case Right(value) =>
-          result = value
-          reading = false
-        case Left(error) =>
-          printInputError(error)
-      }
-    }
-
-    result
+    readParsedOptionIO(parse).run()
   }
 
   // при ошибке выводим сообщение и читаем следующую строку
