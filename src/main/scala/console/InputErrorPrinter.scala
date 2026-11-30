@@ -1,8 +1,14 @@
 package console
 
 import model.InputError
+import io_monade.IO
 
 object InputErrorPrinter {
+  // выводим сообщение об ошибке, когда действие запускается через run()
+  def printInputErrorIO(error: InputError): IO[Unit] = {
+    IO.delay(printInputError(error))
+  }
+
   def printInputError(error: InputError): Unit = {
     error match {
       case InputError.INVALID_EDIT_CHOICE(_) =>

@@ -1,6 +1,6 @@
 package console
 
-import console.InputErrorPrinter.printInputError
+import console.InputErrorPrinter.{printInputError, printInputErrorIO}
 import model.{InputError, Priority}
 import io_monade.IO
 
@@ -61,6 +61,28 @@ object InputUtils {
     }
 
     result
+  }
+
+  // при ошибке выводим сообщение и читаем следующую строку
+  // заканчиваем чтение, когда получили значение или ввод завершился
+  def readParsedOptionIO[A](parse: String => Either[InputError, A]): IO[Option[A]] = {
+    IO.delay {
+      val readValue = readParsedResultIO(parse)
+      var result = Option.empty[A]
+      var reading = true
+
+      while (reading) {
+        readValue.run() match {
+          case Right(value) =>
+            result = value
+            reading = false
+          case Left(error) =>
+            printInputErrorIO(error).run()
+        }
+      }
+
+      result
+    }
   }
 
   def readIntOption(): Option[Int] = {
