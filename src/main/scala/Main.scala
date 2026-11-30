@@ -194,7 +194,7 @@ object Main {
       remainingFreeTimeSlots = freeTimeSlots
     }
 
-    def showFreeTimeAction(): Unit = {
+    def showFreeTimeAction(): IO[Unit] = {
       printFreeTimeSlots(remainingFreeTimeSlots)
     }
 
@@ -241,7 +241,7 @@ object Main {
           schedule = result.blocks
           remainingFreeTimeSlots = result.remainingFreeTimeSlots
           log(config.logFile, "Построение расписания завершено. Создано блоков: " + schedule.length)
-          printSchedule(schedule)
+          printSchedule(schedule).run()
 
           if (result.unplacedTasks.nonEmpty) {
             val totalUnplacedMinutes = result.unplacedTasks.map(task => task.remainingMinutes).sum
@@ -277,7 +277,7 @@ object Main {
           if (remainingFreeTimeSlots.isEmpty) {
             println("Свободного времени не осталось.\n")
           } else {
-            printFreeTimeSlots(remainingFreeTimeSlots)
+            printFreeTimeSlots(remainingFreeTimeSlots).run()
           }
 
           tasks = result.updatedTasks
@@ -286,7 +286,7 @@ object Main {
       }
     }
 
-    def showScheduleAction(): Unit = {
+    def showScheduleAction(): IO[Unit] = {
       printSchedule(schedule)
     }
 
@@ -364,13 +364,13 @@ object Main {
         case AppAction.ADD_FREE_TIME =>
           addFreeTimeAction()
         case AppAction.SHOW_FREE_TIME =>
-          showFreeTimeAction()
+          showFreeTimeAction().run()
         case AppAction.DELETE_FREE_TIME =>
           deleteFreeTimeAction()
         case AppAction.BUILD_SCHEDULE =>
           buildScheduleAction()
         case AppAction.SHOW_SCHEDULE =>
-          showScheduleAction()
+          showScheduleAction().run()
         case AppAction.RELOAD_CONFIG =>
           reloadConfigAction()
         case AppAction.CREATE_REPORT =>
