@@ -6,11 +6,12 @@ import java.nio.charset.StandardCharsets
 import java.nio.file.{Files, Path, StandardOpenOption}
 import java.time.LocalDateTime
 import scala.util.control.NonFatal
+import io_monade.IO
 
 object AppLogger {
-  // дописываем сообщение в лог вместе с текущими датой и временем
-  // возвращаем Right(()) после записи и закрытия файла, при ошибке — Left
-  def logResult(fileName: String, message: String): Either[StorageError, Unit] = {
+  // при запуске получаем текущее время и дописываем сообщение в лог
+  // после записи и закрытия файла возвращаем Right(()), при ошибке -> Left
+  def logResult(fileName: String, message: String): IO[Either[StorageError, Unit]] = IO.delay {
     try {
       val writer = Files.newBufferedWriter(
         Path.of(fileName),

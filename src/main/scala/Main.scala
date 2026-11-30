@@ -22,7 +22,7 @@ import io_monade.IO
 object Main {
   // записываем сообщение в лог, при ошибке выводим её пользователю
   def log(fileName: String, message: String): Unit = {
-    logResult(fileName, message) match {
+    logResult(fileName, message).run() match {
       case Right(()) =>
         ()
       case Left(error) =>
