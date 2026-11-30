@@ -86,7 +86,7 @@ object Main {
               println("Дело успешно добавлено.")
               log(config.logFile, "Добавлено дело ID: " + task.id)
             case Left(error) =>
-              printTaskError(error)
+              printTaskError(error).run()
           }
         case None =>
           controller.stop()
@@ -137,7 +137,7 @@ object Main {
                 println("Дело успешно удалено.")
                 log(config.logFile, "Дело удалено")
               case Left(error) =>
-                printTaskError(error)
+                printTaskError(error).run()
             }
           case None =>
             controller.stop()
@@ -162,7 +162,7 @@ object Main {
                 println("Дело отменено.")
                 log(config.logFile, "Дело отменено")
               case Left(error) =>
-                printTaskError(error)
+                printTaskError(error).run()
             }
           case None =>
             controller.stop()

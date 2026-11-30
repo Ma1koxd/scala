@@ -1,6 +1,6 @@
 package console
 
-import console.InputErrorPrinter.printInputError
+import console.InputErrorPrinter.printInputErrorIO
 import console.InputUtils.{readBooleanOption, readDateOption, readDoubleOption, readIntOption, readLineOption, readPriorityOption}
 import console.TaskErrorPrinter.printTaskError
 import console.TaskPrinter.printTask
@@ -104,7 +104,7 @@ object TaskEditor {
                     printTask(validTask)
                   // если проверка провалилась, то пользователю выводится причина ошибки
                   case Left(error) =>
-                    printTaskError(error)
+                    printTaskError(error).run()
                 }
               case Right(TaskEditAction.CHANGE_COMPLETED_HOURS) =>
                 println("Введите количество выполненных часов: ")
@@ -140,7 +140,7 @@ object TaskEditor {
                     println("Измененное дело: ")
                     printTask(validTask)
                   case Left(error) =>
-                    printTaskError(error)
+                    printTaskError(error).run()
                 }
               case Right(TaskEditAction.CHANGE_START_DATE) =>
                 println("Введите новую дату начала (ГГГГ-ММ-ДД): ")
@@ -169,7 +169,7 @@ object TaskEditor {
                     println("Измененное дело: ")
                     printTask(validTask)
                   case Left(error) =>
-                    printTaskError(error)
+                    printTaskError(error).run()
                 }
               case Right(TaskEditAction.CHANGE_DEADLINE) =>
                 println("Введите новый дедлайн (ГГГГ-ММ-ДД): ")
@@ -198,7 +198,7 @@ object TaskEditor {
                     println("Измененное дело: ")
                     printTask(validTask)
                   case Left(error) =>
-                    printTaskError(error)
+                    printTaskError(error).run()
                 }
               case Right(TaskEditAction.CHANGE_PRIORITY) =>
                 println("Выберите новый приоритет:\n" +
@@ -268,7 +268,7 @@ object TaskEditor {
                     println("Измененное дело: ")
                     printTask(validTask)
                   case Left(error) =>
-                    printTaskError(error)
+                    printTaskError(error).run()
                 }
               case Right(TaskEditAction.CHANGE_MIN_BLOCK_MINUTES) =>
                 if (currentTask.canSplit) {
@@ -298,16 +298,16 @@ object TaskEditor {
                       println("Измененное дело: ")
                       printTask(validTask)
                     case Left(error) =>
-                      printTaskError(error)
+                      printTaskError(error).run()
                   }
                 } else {
-                  printTaskError(TaskError.TASK_NOT_SPLITTABLE(currentTask.id))
+                  printTaskError(TaskError.TASK_NOT_SPLITTABLE(currentTask.id)).run()
                 }
               case Right(TaskEditAction.FINISH_EDITING) =>
                 println("Изменение завершено.")
                 editing = false
               case Left(error) =>
-                printInputError(error)
+                printInputErrorIO(error).run()
             }
           }
         case None =>

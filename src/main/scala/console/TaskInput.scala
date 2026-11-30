@@ -12,7 +12,7 @@ object TaskInput {
     var totalHours = readDoubleOption()
 
     while (totalHours.exists(hours => hours <= 0)) {
-      printTaskError(TaskError.INVALID_TOTAL_HOURS)
+      printTaskError(TaskError.INVALID_TOTAL_HOURS).run()
       println("Введите трудоёмкость в часах:")
       totalHours = readDoubleOption()
     }
@@ -26,9 +26,9 @@ object TaskInput {
 
     while (completedHours.exists(hours => hours < 0 || hours > totalHours)) {
       if (completedHours.exists(hours => hours < 0)) {
-        printTaskError(TaskError.NEGATIVE_COMPLETED_HOURS)
+        printTaskError(TaskError.NEGATIVE_COMPLETED_HOURS).run()
       } else {
-        printTaskError(TaskError.COMPLETED_HOURS_EXCEED_TOTAL)
+        printTaskError(TaskError.COMPLETED_HOURS_EXCEED_TOTAL).run()
       }
 
       println("Сколько часов уже выполнено:")
@@ -43,7 +43,7 @@ object TaskInput {
     var deadline = readDateOption()
 
     while (deadline.exists(date => date.isBefore(startDate))) {
-      printTaskError(TaskError.DEADLINE_BEFORE_START)
+      printTaskError(TaskError.DEADLINE_BEFORE_START).run()
       println("Введите дату срока (ГГГГ-ММ-ДД): ")
       deadline = readDateOption()
     }
@@ -56,7 +56,7 @@ object TaskInput {
     var minutes = readIntOption()
 
     while (minutes.exists(value => value <= 0)) {
-      printTaskError(TaskError.INVALID_MIN_BLOCK_MINUTES)
+      printTaskError(TaskError.INVALID_MIN_BLOCK_MINUTES).run()
       println("Введите минимальную продолжительность блока в минутах: ")
       minutes = readIntOption()
     }

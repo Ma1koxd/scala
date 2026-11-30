@@ -1,9 +1,10 @@
 package console
 
 import model.TaskError
+import io_monade.IO
 
 object TaskErrorPrinter {
-  def printTaskError(error: TaskError): Unit = {
+  def printTaskError(error: TaskError): IO[Unit] = IO.delay {
     error match {
       case TaskError.INVALID_TOTAL_HOURS =>
         println("Ошибка: трудоёмкость должна быть больше нуля.")
