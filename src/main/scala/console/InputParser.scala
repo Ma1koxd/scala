@@ -4,6 +4,7 @@ import model.{InputError, Priority}
 
 import java.time.{LocalDate, LocalTime}
 import java.time.format.DateTimeParseException
+import scala.util.Try
 
 object InputParser {
   def parseInt(input: String): Either[InputError, Int] = {
@@ -15,21 +16,16 @@ object InputParser {
   }
 
   def parseDate(input: String): Either[InputError, LocalDate] = {
-    try {
-      Right(LocalDate.parse(input))
-    } catch {
-      case _: DateTimeParseException =>
-        Left(InputError.INVALID_DATE(input))
-    }
+    Try(LocalDate.parse(input))
+      .toEither
+      .left.map(_ => InputError.INVALID_DATE(input))
   }
 
+  // Пробуем разобрать время. Ошибку разбора превращаем в INVALID_TIME.
   def parseTime(input: String): Either[InputError, LocalTime] = {
-    try {
-      Right(LocalTime.parse(input))
-    } catch {
-      case _: DateTimeParseException =>
-        Left(InputError.INVALID_TIME(input))
-    }
+    Try(LocalTime.parse(input))
+      .toEither
+      .left.map(_ => InputError.INVALID_TIME(input))
   }
 
   def parsePriority(input: String): Either[InputError, Priority] = {

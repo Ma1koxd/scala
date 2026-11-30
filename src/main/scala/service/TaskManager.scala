@@ -154,26 +154,14 @@ object TaskManager {
       .map(foundTask => tasks.filter(task => task.id != foundTask.id))
   }
 
-  // функция проверяет есть ли такая-то задача также, как и функции выше
-  // опять таки tasks.find() это у нас Option, который выдаст Some() и None,
-  // найденное Some(task) оно записывает в Right(task), после чего проверяет возможность
-  // отмены. flatmap я использую по такой же причине, что и в прошлых функциях, дабы
-  // избежать ситуации Either[что-то, Either]. После чего 2 map'а у нас занимаются:
-  // 1) если дело найдено и прошло проверку -> создает новый список
-  // 2) к каждому дело определяет либо новую, либо исходную его версии
+  // Ищем дело по ID и проверяем, можно ли его отменить.
+  // Если оба шага успешны, заменяем найденное дело в списке его копией со статусом CANCELLED.
   def cancelTaskResult(tasks: List[Task], id: Int): Either[TaskError, List[Task]] = {
-    tasks.find(task => task.id == id)
-      .toRight(TaskError.TASK_NOT_FOUND(id))
-      .flatMap(foundTask => validateCancellation(foundTask))
-      .map(validTask =>
-        tasks.map(currentTask =>
-          if (currentTask.id == validTask.id) {
-            currentTask.copy(status = TaskStatus.CANCELLED)
-          } else {
-            currentTask
-          }
-        )
-      )
+    for {
+      task <- tasks.find(task => task.id == id).toRight(TaskError.TASK_NOT_FOUND(id))
+      index = tasks.indexOf(task)
+      validTask <- validateCancellation(task)
+    } yield tasks.updated(index, validTask.copy(status = TaskStatus.CANCELLED))
   }
 
   def getStatusAfterEdit(task: Task): TaskStatus = {
