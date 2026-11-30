@@ -176,7 +176,7 @@ object Main {
     // раздел с действиями для свободного времени
 
     def addFreeTimeAction(): Unit = {
-      readFreeTimeSlot() match {
+      readFreeTimeSlot().run() match {
         case Some(slot) =>
           addFreeTimeSlotResult(freeTimeSlots, slot) match {
             case Right(updatedFreeTimeSlots) =>
