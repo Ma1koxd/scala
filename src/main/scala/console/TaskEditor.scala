@@ -6,9 +6,18 @@ import console.TaskErrorPrinter.printTaskError
 import console.TaskPrinter.printTask
 import model.{Task, TaskEditAction, TaskError}
 import service.TaskManager.{changeCompletedHoursResult, changeDeadlineResult, changeMinBlockMinutesResult, changeName, changePriority, changeStartDateResult, changeTotalHoursResult, disableSplittingResult, enableSplittingResult, replaceTask}
+import io_monade.IO
 
 object TaskEditor {
-  def editTask(tasks: List[Task], onEndOfInput: () => Unit): List[Task] = {
+  // готовим действие, которое при запуске откроет редактор и вернёт обновлённый список
+  def editTask(tasks: List[Task], onEndOfInput: () => Unit): IO[List[Task]] = {
+    IO.delay(runEditor(tasks, onEndOfInput))
+  }
+
+  // editTask откладывает запуск диалога через IO.delay, а сам диалог выполняется в runEditor
+  // если ввод закончился посередине выполнения, return updatedTasks сразу выходит из runEditor
+  // и возвращает список со всеми изменениями, которые пользователь уже успел внести
+  def runEditor(tasks: List[Task], onEndOfInput: () => Unit): List[Task] = {
     var updatedTasks = tasks
 
     if (updatedTasks.isEmpty) {

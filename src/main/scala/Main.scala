@@ -102,7 +102,7 @@ object Main {
 
     def editTaskAction(): Unit = {
       val oldTasks = tasks
-      tasks = editTask(tasks, () => controller.stop())
+      tasks = editTask(tasks, () => controller.stop()).run()
       // проверяем, изменились ли выполненные часы хотя бы у одного дела
       // find возвращает Option, внутренний exists сравнивает часы найденного дела,
       // а если дело не найдено, возвращает false
