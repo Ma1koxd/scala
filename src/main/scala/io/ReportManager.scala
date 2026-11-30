@@ -1,6 +1,7 @@
 package io
 
 import model.{FreeTimeSlot, ScheduledBlock, StorageError, Task, TaskStatus}
+import io_monade.IO
 
 import java.nio.charset.StandardCharsets
 import java.nio.file.{Files, Path}
@@ -139,7 +140,7 @@ object ReportManager {
 
   // создаем папку для отчётов, если она ещё не существует
   // возвращаем путь к папке либо ошибку её создания
-  def createReportDirectoryResult(reportDirectory: String): Either[StorageError, Path] = {
+  def createReportDirectoryResult(reportDirectory: String): IO[Either[StorageError, Path]] = IO.delay {
     try {
       Right(Files.createDirectories(Path.of(reportDirectory)))
     } catch {
@@ -150,7 +151,7 @@ object ReportManager {
 
   // записываем содержимое отчёта и возвращаем путь к файлу после его закрытия
   // ошибки записи и закрытия возвращаем через FILE_WRITE_FAILED
-  def writeReportResult(file: Path, content: String): Either[StorageError, Path] = {
+  def writeReportResult(file: Path, content: String): IO[Either[StorageError, Path]] = IO.delay {
     try {
       val writer = Files.newBufferedWriter(file, StandardCharsets.UTF_8)
 
@@ -169,8 +170,13 @@ object ReportManager {
 
   // создаем папку, затем записываем report.txt
   // если создание папки завершилось ошибкой, запись не выполняется
-  def saveReportResult(reportDirectory: String, content: String): Either[StorageError, Path] = {
-    createReportDirectoryResult(reportDirectory)
-      .flatMap(directory => writeReportResult(directory.resolve("report.txt"), content))
+  def saveReportResult(reportDirectory: String, content: String): IO[Either[StorageError, Path]] = {
+    // при запуске сначала готовим папку для отчёта
+    createReportDirectoryResult(reportDirectory).flatMap {
+      case Right(directory) =>
+        writeReportResult(directory.resolve("report.txt"), content)
+      case Left(error) =>
+        IO.delay(Left(error))
+    }
   }
 }

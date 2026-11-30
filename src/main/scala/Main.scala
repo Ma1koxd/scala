@@ -316,7 +316,7 @@ object Main {
         remainingFreeTimeSlots
       )
 
-      saveReportResult(config.reportDirectory, report) match {
+      saveReportResult(config.reportDirectory, report).run() match {
         case Right(file) =>
           println("Отчёт успешно создан: " + file)
           log(config.logFile, "Создан текстовый отчёт")
