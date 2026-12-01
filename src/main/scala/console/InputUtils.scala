@@ -8,14 +8,10 @@ import java.time.{LocalDate, LocalTime}
 import scala.io.StdIn.readLine
 
 object InputUtils {
-  // читаем строку, при завершении ввода возвращаем None
-  def readLineOption(): Option[String] = {
+  // при запуске читаем одну строку
+  // пустая строка даёт Some(""), а конец ввода -> None
+  def readLineIO(): IO[Option[String]] = IO.delay {
     Option(readLine())
-  }
-
-  // откладываем чтение строки до вызова run()
-  def readLineIO(): IO[Option[String]] = {
-    IO.delay(readLineOption())
   }
 
   // при запуске читаем строку и разбираем её переданным парсером

@@ -1,6 +1,6 @@
 package console
 
-import console.InputUtils.{readBooleanOption, readDateOption, readDoubleOption, readIntOption, readLineOption, readPriorityOption}
+import console.InputUtils.{readBooleanOption, readDateOption, readDoubleOption, readIntOption, readLineIO, readPriorityOption}
 import console.TaskErrorPrinter.printTaskError
 import model.{Task, TaskError}
 import io_monade.IO
@@ -67,7 +67,7 @@ object TaskInput {
 
   // собираем задачу, последовательно читая её поля через Option
   // внутри for каждый шаг даёт Some(значение) или None, если ввод закончился
-  // запись name <- readLineOption() означает, что если мы получили Some("Учёба"),
+  // запись name <- readLineIO().run() означает, что если мы получили Some("Учёба"),
   // переменная name содержит строку "Учёба", затем считывается трудоёмкость и т.д.
   // если любой шаг вернул None, остальные шаги for и блок yield пропускаются
   // например, если трудоёмкость не получена, часы выполнения и даты уже не спрашиваем
@@ -82,7 +82,7 @@ object TaskInput {
     println("Введите название дела:")
 
     for {
-      name <- readLineOption()
+      name <- readLineIO().run()
       totalHours <- readTotalHoursOption().run()
       completedHours <- readCompletedHoursOption(totalHours).run()
       startDate <- {

@@ -1,7 +1,7 @@
 package console
 
 import console.InputErrorPrinter.printInputErrorIO
-import console.InputUtils.{readBooleanOption, readDateOption, readDoubleOption, readIntOption, readLineOption, readPriorityOption}
+import console.InputUtils.{readBooleanOption, readDateOption, readDoubleOption, readIntOption, readLineIO, readPriorityOption}
 import console.TaskErrorPrinter.printTaskError
 import console.TaskPrinter.printTask
 import model.{Task, TaskEditAction, TaskError}
@@ -61,7 +61,7 @@ object TaskEditor {
             editActionResult match {
               case Right(TaskEditAction.CHANGE_NAME) =>
                 println("Введите новое название: ")
-                val newName = readLineOption() match {
+                val newName = readLineIO().run() match {
                   case Some(value) =>
                     value
                   case None =>
