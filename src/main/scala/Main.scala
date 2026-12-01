@@ -81,7 +81,7 @@ object Main {
 
     // раздел с действиями для задач
 
-    def addTaskAction(): Unit = {
+    def addTaskAction(): IO[Unit] = IO.delay {
       println("Добавление дела")
 
       readTaskOption(nextId).run() match {
@@ -104,10 +104,11 @@ object Main {
     }
 
     def showTasksAction(): IO[Unit] = {
-      printTasks(tasks)
+      // берём текущий список дел в момент выбора пункта меню
+      IO.delay(tasks).flatMap(printTasks)
     }
 
-    def editTaskAction(): Unit = {
+    def editTaskAction(): IO[Unit] = IO.delay {
       val oldTasks = tasks
       tasks = editTask(tasks, () => controller.stop()).run()
       // проверяем, изменились ли выполненные часы хотя бы у одного дела
@@ -130,7 +131,7 @@ object Main {
       remainingFreeTimeSlots = freeTimeSlots
     }
 
-    def deleteTaskAction(): Unit = {
+    def deleteTaskAction(): IO[Unit] = IO.delay {
       if (tasks.isEmpty) {
         println("Список дел пуст.\n")
       } else {
@@ -155,7 +156,7 @@ object Main {
       remainingFreeTimeSlots = freeTimeSlots
     }
 
-    def cancelTaskAction(): Unit = {
+    def cancelTaskAction(): IO[Unit] = IO.delay {
       if (tasks.isEmpty) {
         println("Список дел пуст.")
       } else {
@@ -182,7 +183,7 @@ object Main {
 
     // раздел с действиями для свободного времени
 
-    def addFreeTimeAction(): Unit = {
+    def addFreeTimeAction(): IO[Unit] = IO.delay {
       readFreeTimeSlot().run() match {
         case Some(slot) =>
           addFreeTimeSlotResult(freeTimeSlots, slot) match {
@@ -202,10 +203,10 @@ object Main {
     }
 
     def showFreeTimeAction(): IO[Unit] = {
-      printFreeTimeSlots(remainingFreeTimeSlots)
+      IO.delay(remainingFreeTimeSlots).flatMap(printFreeTimeSlots)
     }
 
-    def deleteFreeTimeAction(): Unit = {
+    def deleteFreeTimeAction(): IO[Unit] = IO.delay {
       if (freeTimeSlots.isEmpty) {
         println("Свободное время не задано.")
       } else {
@@ -238,7 +239,7 @@ object Main {
 
     // раздел действий с расписанием
 
-    def buildScheduleAction(): Unit = {
+    def buildScheduleAction(): IO[Unit] = IO.delay {
       println("Введите текущую дату планирования (ГГГГ-ММ-ДД):")
       readDateOption() match {
         case Some(currentDate) =>
@@ -294,12 +295,12 @@ object Main {
     }
 
     def showScheduleAction(): IO[Unit] = {
-      printSchedule(schedule)
+      IO.delay(schedule).flatMap(printSchedule)
     }
 
     // работа с конфигурацией
 
-    def reloadConfigAction(): Unit = {
+    def reloadConfigAction(): IO[Unit] = IO.delay {
       loadConfigResult("config.json").run() match {
         case Right(Some(loadedConfig)) =>
           config = loadedConfig
@@ -316,7 +317,7 @@ object Main {
 
     // работа с отчетом
 
-    def createReportAction(): Unit = {
+    def createReportAction(): IO[Unit] = IO.delay {
       val report = buildReport(
         tasks,
         schedule,
@@ -356,12 +357,12 @@ object Main {
 
     // пункты меню передают действия, представленные через ADT, в handleAppAction,
     // который вызывает нужный нам сценарий
-    def handleAppAction(action: AppAction): IO[Unit] = IO.delay {
+    def handleAppAction(action: AppAction): IO[Unit] = {
       action match {
         case AppAction.ADD_TASK =>
           addTaskAction()
         case AppAction.SHOW_TASKS =>
-          showTasksAction().run()
+          showTasksAction()
         case AppAction.EDIT_TASK =>
           editTaskAction()
         case AppAction.DELETE_TASK =>
@@ -371,13 +372,13 @@ object Main {
         case AppAction.ADD_FREE_TIME =>
           addFreeTimeAction()
         case AppAction.SHOW_FREE_TIME =>
-          showFreeTimeAction().run()
+          showFreeTimeAction()
         case AppAction.DELETE_FREE_TIME =>
           deleteFreeTimeAction()
         case AppAction.BUILD_SCHEDULE =>
           buildScheduleAction()
         case AppAction.SHOW_SCHEDULE =>
-          showScheduleAction().run()
+          showScheduleAction()
         case AppAction.RELOAD_CONFIG =>
           reloadConfigAction()
         case AppAction.CREATE_REPORT =>
