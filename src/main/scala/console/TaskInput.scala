@@ -10,12 +10,12 @@ import java.time.LocalDate
 object TaskInput {
   def readTotalHoursOption(): IO[Option[Double]] = IO.delay {
     println("Введите трудоёмкость в часах:")
-    var totalHours = readDoubleOption()
+    var totalHours = readDoubleOption().run()
 
     while (totalHours.exists(hours => hours <= 0)) {
       printTaskError(TaskError.INVALID_TOTAL_HOURS).run()
       println("Введите трудоёмкость в часах:")
-      totalHours = readDoubleOption()
+      totalHours = readDoubleOption().run()
     }
 
     totalHours
@@ -23,7 +23,7 @@ object TaskInput {
 
   def readCompletedHoursOption(totalHours: Double): IO[Option[Double]] = IO.delay {
     println("Сколько часов уже выполнено:")
-    var completedHours = readDoubleOption()
+    var completedHours = readDoubleOption().run()
 
     while (completedHours.exists(hours => hours < 0 || hours > totalHours)) {
       if (completedHours.exists(hours => hours < 0)) {
@@ -33,7 +33,7 @@ object TaskInput {
       }
 
       println("Сколько часов уже выполнено:")
-      completedHours = readDoubleOption()
+      completedHours = readDoubleOption().run()
     }
 
     completedHours
@@ -41,12 +41,12 @@ object TaskInput {
 
   def readDeadlineOption(startDate: LocalDate): IO[Option[LocalDate]] = IO.delay {
     println("Введите дату срока (ГГГГ-ММ-ДД): ")
-    var deadline = readDateOption()
+    var deadline = readDateOption().run()
 
     while (deadline.exists(date => date.isBefore(startDate))) {
       printTaskError(TaskError.DEADLINE_BEFORE_START).run()
       println("Введите дату срока (ГГГГ-ММ-ДД): ")
-      deadline = readDateOption()
+      deadline = readDateOption().run()
     }
 
     deadline
@@ -54,12 +54,12 @@ object TaskInput {
 
   def readMinBlockMinutesOption(): IO[Option[Int]] = IO.delay {
     println("Введите минимальную продолжительность блока в минутах: ")
-    var minutes = readIntOption()
+    var minutes = readIntOption().run()
 
     while (minutes.exists(value => value <= 0)) {
       printTaskError(TaskError.INVALID_MIN_BLOCK_MINUTES).run()
       println("Введите минимальную продолжительность блока в минутах: ")
-      minutes = readIntOption()
+      minutes = readIntOption().run()
     }
 
     minutes
@@ -87,16 +87,16 @@ object TaskInput {
       completedHours <- readCompletedHoursOption(totalHours).run()
       startDate <- {
         println("Введите дату начала (ГГГГ-ММ-ДД): ")
-        readDateOption()
+        readDateOption().run()
       }
       deadline <- readDeadlineOption(startDate).run()
       priority <- {
         println("Выберите приоритет выполнения:\n1)Низкий\n2)Средний\n3)Высокий\n4)Наивысший")
-        readPriorityOption()
+        readPriorityOption().run()
       }
       canSplit <- {
         println("Можно ли разделять дело на блоки?\n1)Да\n2)Нет")
-        readBooleanOption()
+        readBooleanOption().run()
       }
       minBlockMinutes <- if (canSplit) {
         readMinBlockMinutesOption().run()

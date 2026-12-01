@@ -13,14 +13,14 @@ object FreeTimeInput {
     println("Введите дату свободного времени (ГГГГ-ММ-ДД):")
 
     for {
-      date <- readDateOption()
+      date <- readDateOption().run()
       startTime <- {
         println("Введите время начала (ЧЧ:ММ):")
-        readTimeOption()
+        readTimeOption().run()
       }
       endTime <- {
         println("Введите время окончания (ЧЧ:ММ):")
-        readTimeOption()
+        readTimeOption().run()
       }
     } yield FreeTimeSlot(date, startTime, endTime)
   }

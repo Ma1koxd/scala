@@ -24,7 +24,7 @@ object TaskEditor {
       println("Список дел пуст.\n")
     } else {
       println("Введите ID дела для изменения: ")
-      val id = readIntOption() match {
+      val id = readIntOption().run() match {
         case Some(value) =>
           value
         case None =>
@@ -51,7 +51,7 @@ object TaskEditor {
               "\t7) Возможность разделения на блоки\n" +
               "\t8) Минимальная продолжительность блока\n" +
               "\t0) Завершить изменение")
-            val editActionResult = readIntOption() match {
+            val editActionResult = readIntOption().run() match {
               case Some(choice) =>
                 TaskEditActionParser.parse(choice)
               case None =>
@@ -78,7 +78,7 @@ object TaskEditor {
                 printTask(updatedTask).run()
               case Right(TaskEditAction.CHANGE_TOTAL_HOURS) =>
                 println("Введите новую трудоёмкость в часах: ")
-                var totalHoursOption = readDoubleOption()
+                var totalHoursOption = readDoubleOption().run()
 
                 while (totalHoursOption.exists(hours =>
                   hours <= 0 || hours < currentTask.completedHours
@@ -90,7 +90,7 @@ object TaskEditor {
                   }
 
                   println("Введите новую трудоёмкость в часах: ")
-                  totalHoursOption = readDoubleOption()
+                  totalHoursOption = readDoubleOption().run()
                 }
 
                 val newTotalHours = totalHoursOption match {
@@ -117,7 +117,7 @@ object TaskEditor {
                 }
               case Right(TaskEditAction.CHANGE_COMPLETED_HOURS) =>
                 println("Введите количество выполненных часов: ")
-                var completedHoursOption = readDoubleOption()
+                var completedHoursOption = readDoubleOption().run()
 
                 while (completedHoursOption.exists(hours =>
                   hours < 0 || hours > currentTask.totalHours
@@ -129,7 +129,7 @@ object TaskEditor {
                   }
 
                   println("Введите количество выполненных часов: ")
-                  completedHoursOption = readDoubleOption()
+                  completedHoursOption = readDoubleOption().run()
                 }
 
                 val newCompletedHours = completedHoursOption match {
@@ -153,12 +153,12 @@ object TaskEditor {
                 }
               case Right(TaskEditAction.CHANGE_START_DATE) =>
                 println("Введите новую дату начала (ГГГГ-ММ-ДД): ")
-                var startDateOption = readDateOption()
+                var startDateOption = readDateOption().run()
 
                 while (startDateOption.exists(date => date.isAfter(currentTask.deadline))) {
                   println("Ошибка: дата начала не может быть позже дедлайна.")
                   println("Введите новую дату начала (ГГГГ-ММ-ДД): ")
-                  startDateOption = readDateOption()
+                  startDateOption = readDateOption().run()
                 }
 
                 val newStartDate = startDateOption match {
@@ -182,12 +182,12 @@ object TaskEditor {
                 }
               case Right(TaskEditAction.CHANGE_DEADLINE) =>
                 println("Введите новый дедлайн (ГГГГ-ММ-ДД): ")
-                var deadlineOption = readDateOption()
+                var deadlineOption = readDateOption().run()
 
                 while (deadlineOption.exists(date => date.isBefore(currentTask.startDate))) {
                   println("Ошибка: дедлайн не может быть раньше даты начала.")
                   println("Введите новый дедлайн (ГГГГ-ММ-ДД): ")
-                  deadlineOption = readDateOption()
+                  deadlineOption = readDateOption().run()
                 }
 
                 val newDeadline = deadlineOption match {
@@ -216,7 +216,7 @@ object TaskEditor {
                   "3) Высокий\n" +
                   "4) Наивысший")
 
-                val newPriority = readPriorityOption() match {
+                val newPriority = readPriorityOption().run() match {
                   case Some(value) =>
                     value
                   case None =>
@@ -236,7 +236,7 @@ object TaskEditor {
                 println("Можно ли разделять дело на блоки?\n" +
                   "1) Да\n" +
                   "2) Нет")
-                val newCanSplit = readBooleanOption() match {
+                val newCanSplit = readBooleanOption().run() match {
                   case Some(value) =>
                     value
                   case None =>
@@ -247,12 +247,12 @@ object TaskEditor {
                 val splittingResult =
                   if (newCanSplit) {
                     println("Введите минимальную продолжительность блока в минутах: ")
-                    var minutesOption = readIntOption()
+                    var minutesOption = readIntOption().run()
 
                     while (minutesOption.exists(value => value <= 0)) {
                       println("Ошибка: минимальная продолжительность блока должна быть больше нуля.")
                       println("Введите минимальную продолжительность блока в минутах: ")
-                      minutesOption = readIntOption()
+                      minutesOption = readIntOption().run()
                     }
 
                     val minutes = minutesOption match {
@@ -282,12 +282,12 @@ object TaskEditor {
               case Right(TaskEditAction.CHANGE_MIN_BLOCK_MINUTES) =>
                 if (currentTask.canSplit) {
                   println("Введите новую минимальную продолжительность блока в минутах: ")
-                  var minBlockMinutesOption = readIntOption()
+                  var minBlockMinutesOption = readIntOption().run()
 
                   while (minBlockMinutesOption.exists(value => value <= 0)) {
                     println("Ошибка: минимальная продолжительность блока должна быть больше нуля.")
                     println("Введите новую минимальную продолжительность блока в минутах: ")
-                    minBlockMinutesOption = readIntOption()
+                    minBlockMinutesOption = readIntOption().run()
                   }
 
                   val newMinBlockMinutes = minBlockMinutesOption match {

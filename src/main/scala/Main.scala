@@ -137,7 +137,7 @@ object Main {
       } else {
         println("Введите ID дела для удаления: ")
 
-        readIntOption() match {
+        readIntOption().run() match {
           case Some(id) =>
             deleteTaskResult(tasks, id) match {
               case Right(updatedTasks) =>
@@ -162,7 +162,7 @@ object Main {
       } else {
         println("Введите ID дела для отмены:")
 
-        readIntOption() match {
+        readIntOption().run() match {
           case Some(id) =>
             cancelTaskResult(tasks, id) match {
               case Right(updatedTasks) =>
@@ -213,9 +213,9 @@ object Main {
         println("Введите дату свободного времени для удаления (ГГГГ-ММ-ДД): ")
 
         // slotKey - это Option с парой даты и времени, None означает завершение ввода
-        val slotKey = readDateOption().flatMap(date => {
+        val slotKey = readDateOption().run().flatMap(date => {
           println("Введите время начала удаляемого промежутка (ЧЧ:ММ): ")
-          readTimeOption().map(startTime => (date, startTime))
+          readTimeOption().run().map(startTime => (date, startTime))
         })
 
         slotKey match {
@@ -241,7 +241,7 @@ object Main {
 
     def buildScheduleAction(): IO[Unit] = IO.delay {
       println("Введите текущую дату планирования (ГГГГ-ММ-ДД):")
-      readDateOption() match {
+      readDateOption().run() match {
         case Some(currentDate) =>
           log(config.logFile, "Начато построение расписания на дату: " + currentDate).run()
 

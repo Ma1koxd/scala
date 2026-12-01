@@ -34,11 +34,6 @@ object InputUtils {
     readParsedResultIO(InputParser.parseInt)
   }
 
-  // запускаем чтение для методов, которые пока возвращают Option
-  def readParsedOption[A](parse: String => Either[InputError, A]): Option[A] = {
-    readParsedOptionIO(parse).run()
-  }
-
   // при ошибке выводим сообщение и читаем следующую строку
   // заканчиваем чтение, когда получили значение или ввод завершился
   def readParsedOptionIO[A](parse: String => Either[InputError, A]): IO[Option[A]] = {
@@ -61,27 +56,27 @@ object InputUtils {
     }
   }
 
-  def readIntOption(): Option[Int] = {
-    readParsedOption(InputParser.parseInt)
+  def readIntOption(): IO[Option[Int]] = {
+    readParsedOptionIO(InputParser.parseInt)
   }
 
-  def readDoubleOption(): Option[Double] = {
-    readParsedOption(InputParser.parseDouble)
+  def readDoubleOption(): IO[Option[Double]] = {
+    readParsedOptionIO(InputParser.parseDouble)
   }
 
-  def readDateOption(): Option[LocalDate] = {
-    readParsedOption(InputParser.parseDate)
+  def readDateOption(): IO[Option[LocalDate]] = {
+    readParsedOptionIO(InputParser.parseDate)
   }
 
-  def readTimeOption(): Option[LocalTime] = {
-    readParsedOption(InputParser.parseTime)
+  def readTimeOption(): IO[Option[LocalTime]] = {
+    readParsedOptionIO(InputParser.parseTime)
   }
 
-  def readPriorityOption(): Option[Priority] = {
-    readParsedOption(InputParser.parsePriority)
+  def readPriorityOption(): IO[Option[Priority]] = {
+    readParsedOptionIO(InputParser.parsePriority)
   }
 
-  def readBooleanOption(): Option[Boolean] = {
-    readParsedOption(InputParser.parseBoolean)
+  def readBooleanOption(): IO[Option[Boolean]] = {
+    readParsedOptionIO(InputParser.parseBoolean)
   }
 }
